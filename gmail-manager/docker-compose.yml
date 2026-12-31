@@ -1,0 +1,13 @@
+services:
+  gmail-manager:
+    build: .
+    container_name: gmail-manager
+    ports:
+      - "8080:8080"
+    environment:
+      - PANEL_PASSWORD=admin123
+      - DATA_DIR=/app/data
+    volumes:
+      - ./data:/app/data
+    shm_size: "1gb"
+    restart: unless-stopped
