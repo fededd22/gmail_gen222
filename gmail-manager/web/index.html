@@ -1,0 +1,648 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gmail Manager — لوحة التحكم</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2310b981'/%3E%3Cpath d='M14 22l18 13 18-13' fill='none' stroke='%23071d15' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Crect x='14' y='20' width='36' height='26' rx='4' fill='none' stroke='%23071d15' stroke-width='4'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#0d1117;
+  --bg-soft:#111823;
+  --surface:#151d29;
+  --surface-2:#1b2534;
+  --line:rgba(255,255,255,.08);
+  --text:#e8eef5;
+  --muted:#8fa0b3;
+  --accent:#34d399;
+  --accent-ink:#04231a;
+  --danger:#f87171;
+  --warn:#fbbf24;
+  --radius:14px;
+  --radius-sm:10px;
+  color-scheme:dark;
+  accent-color:var(--accent);
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:"IBM Plex Sans Arabic",-apple-system,"Segoe UI",Tahoma,sans-serif;
+  font-size:15px;line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+*:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+::selection{background:rgba(52,211,153,.3)}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:#243044;border-radius:8px}
+
+/* layout */
+.shell{display:grid;grid-template-columns:248px 1fr;min-height:100vh}
+.sidebar{background:var(--bg-soft);border-inline-start:1px solid var(--line);padding:20px 16px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh}
+.brand{display:flex;align-items:center;gap:10px;padding:6px 8px 18px}
+.brand .mark{width:34px;height:34px;border-radius:10px;background:var(--accent);display:grid;place-items:center;color:var(--accent-ink);font-weight:700;font-size:16px}
+.brand h1{font-size:16px;margin:0;font-weight:700}
+.brand small{display:block;font-size:12px;color:var(--muted);font-weight:400}
+.nav-btn{display:flex;align-items:center;gap:10px;background:none;border:1px solid transparent;text-align:start;padding:10px 12px;border-radius:var(--radius-sm);color:var(--muted);cursor:pointer;min-height:44px;transition:background .18s,color .18s}
+.nav-btn:hover{background:var(--surface);color:var(--text)}
+.nav-btn.active{background:var(--surface-2);color:var(--text);border-color:var(--line)}
+.nav-btn svg{width:18px;height:18px;flex:none}
+.sidebar .spacer{flex:1}
+.main{padding:var(--gap-lg,28px) clamp(16px,3vw,36px);min-width:0}
+.view{display:none}
+.view.active{display:block;animation:fade .22s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+.page-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px}
+.page-head h2{margin:0;font-size:clamp(1.25rem,2.2vw,1.55rem);font-weight:700}
+.page-head p{margin:4px 0 0;color:var(--muted);font-size:13px}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+.card + .card{margin-top:16px}
+.card h3{margin:0 0 12px;font-size:15px;font-weight:600}
+
+.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.grid-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field label{font-size:13px;color:var(--muted)}
+input[type=text],input[type=password],input[type=number],select,textarea{
+  background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius-sm);
+  padding:10px 12px;min-height:44px;width:100%;transition:border-color .18s;
+}
+textarea{min-height:120px;resize:vertical;line-height:1.7}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);outline:none}
+input::placeholder,textarea::placeholder{color:#5f7086}
+.hint{font-size:12px;color:var(--muted)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:var(--radius-sm);padding:10px 18px;min-height:44px;border:1px solid var(--line);background:var(--surface-2);color:var(--text);cursor:pointer;font-weight:500;transition:transform .15s,background .18s,border-color .18s}
+.btn:hover{background:#223047}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:transparent;font-weight:600}
+.btn.primary:hover{background:#4ae3a8}
+.btn.ghost{background:transparent}
+.btn.danger{color:var(--danger);border-color:rgba(248,113,113,.35)}
+.btn.small{padding:6px 12px;min-height:36px;font-size:13px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px}
+.stat b{display:block;font-size:clamp(1.5rem,3vw,1.9rem);font-weight:700;font-variant-numeric:tabular-nums}
+.stat span{font-size:12px;color:var(--muted)}
+
+/* table */
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface)}
+table{width:100%;border-collapse:collapse;min-width:640px}
+th,td{padding:12px 14px;text-align:start;border-bottom:1px solid var(--line);font-size:13.5px;vertical-align:middle}
+th{color:var(--muted);font-weight:500;background:#131b27;white-space:nowrap}
+tr:last-child td{border-bottom:none}
+td.mail{font-family:ui-monospace,Menlo,Consolas,monospace;direction:ltr;text-align:right;word-break:break-all}
+td.pw{font-family:ui-monospace,Menlo,Consolas,monospace;direction:ltr;text-align:right;color:var(--muted)}
+.actions{display:flex;flex-wrap:wrap;gap:6px}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:999px;font-size:12px;border:1px solid var(--line);color:var(--muted)}
+.badge.ok{color:var(--accent);border-color:rgba(52,211,153,.35)}
+.badge.err{color:var(--danger);border-color:rgba(248,113,113,.35)}
+.badge.run{color:var(--warn);border-color:rgba(251,191,36,.35)}
+
+.empty{padding:44px 20px;text-align:center;color:var(--muted);font-size:14px}
+.empty svg{width:34px;height:34px;opacity:.5;margin-bottom:10px}
+
+/* inbox */
+.inbox-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.msg-list{border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);overflow:hidden;max-height:620px;overflow-y:auto}
+.msg-item{display:block;width:100%;text-align:start;background:none;border:none;border-bottom:1px solid var(--line);padding:12px 14px;cursor:pointer;color:inherit}
+.msg-item:hover{background:var(--surface-2)}
+.msg-item.unread .from{font-weight:600;color:var(--text)}
+.msg-item .from{font-size:13.5px;color:#c7d4e3;display:flex;justify-content:space-between;gap:8px}
+.msg-item .subj{font-size:13px;color:var(--text);margin-top:2px}
+.msg-item .snip{font-size:12.5px;color:var(--muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.msg-body{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;min-height:220px;max-height:620px;overflow-y:auto}
+.msg-body h4{margin:0 0 4px;font-size:15px}
+.msg-body .meta{font-size:12.5px;color:var(--muted);margin-bottom:12px}
+.msg-body pre{white-space:pre-wrap;word-break:break-word;margin:0;font-family:inherit;font-size:14px;line-height:1.8}
+
+/* job panel */
+.job{margin-top:18px;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);padding:18px}
+.job-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.job-steps{display:flex;flex-direction:column;gap:4px;margin:14px 0;max-height:220px;overflow-y:auto}
+.job-step{font-size:13px;color:var(--muted);padding:6px 10px;border-inline-start:2px solid var(--line)}
+.job-step:last-child{color:var(--text);border-inline-start-color:var(--accent)}
+.job-shot{max-width:100%;border-radius:var(--radius-sm);border:1px solid var(--line);margin-top:10px}
+.job-result{margin-top:14px;background:#10241c;border:1px solid rgba(52,211,153,.35);border-radius:var(--radius-sm);padding:12px;font-size:13.5px}
+.job-ask{margin-top:14px;background:var(--surface-2);border:1px solid rgba(251,191,36,.35);border-radius:var(--radius-sm);padding:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.job-ask .field{flex:1;min-width:180px}
+.job-err{margin-top:12px;background:#2a1416;border:1px solid rgba(248,113,113,.4);border-radius:var(--radius-sm);padding:12px;color:#fecaca;font-size:13.5px}
+
+/* login */
+.login-screen{position:fixed;inset:0;background:var(--bg);display:grid;place-items:center;padding:20px;z-index:50}
+.login-box{width:min(100%,400px);background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:30px 26px}
+.login-box h1{margin:0 0 4px;font-size:20px}
+.login-box p{margin:0 0 20px;color:var(--muted);font-size:13px}
+
+.toast{position:fixed;bottom:20px;right:50%;transform:translateX(50%);background:var(--surface-2);border:1px solid var(--line);padding:10px 18px;border-radius:999px;font-size:13.5px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:60}
+.toast.show{opacity:1}
+
+@media (max-width:900px){
+  .shell{grid-template-columns:1fr}
+  .sidebar{position:sticky;top:0;z-index:20;height:auto;flex-direction:row;align-items:center;overflow-x:auto;padding:10px 12px;gap:6px;border-inline-start:none;border-bottom:1px solid var(--line)}
+  .brand{padding:0 6px 0 0}
+  .brand h1,.brand small{display:none}
+  .nav-btn{white-space:nowrap;padding:8px 12px}
+  .nav-btn span{font-size:13px}
+  .sidebar .spacer{display:none}
+  .inbox-layout{grid-template-columns:1fr}
+  .main{padding:16px 14px 40px}
+}
+</style>
+</head>
+<body>
+
+<div class="login-screen" id="loginScreen">
+  <div class="login-box">
+    <h1>Gmail Manager</h1>
+    <p>اكتب كلمة مرور اللوحة للدخول</p>
+    <div class="field">
+      <label for="loginPass">كلمة المرور</label>
+      <input type="password" id="loginPass" placeholder="••••••••" autocomplete="current-password">
+    </div>
+    <div style="margin-top:16px">
+      <button class="btn primary" style="width:100%" id="loginBtn">دخول</button>
+    </div>
+    <p class="hint" style="margin-top:14px">كلمة المرور الافتراضية: admin123 — غيّرها من الإعدادات أو من متغير البيئة PANEL_PASSWORD.</p>
+  </div>
+</div>
+
+<div class="shell" id="app" hidden>
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="mark">M</div>
+      <div>
+        <h1>Gmail Manager</h1>
+        <small>إنشاء وإدارة حسابات Gmail</small>
+      </div>
+    </div>
+    <button class="nav-btn active" data-nav="accounts">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 6h16v12H4z"/><path d="M4 7l8 6 8-6"/></svg>
+      <span>الحسابات</span>
+    </button>
+    <button class="nav-btn" data-nav="create">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+      <span>إنشاء حساب</span>
+    </button>
+    <button class="nav-btn" data-nav="inbox">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 13l2.5-7h11L20 13v6H4z"/><path d="M4 13h5l1 2h4l1-2h5"/></svg>
+      <span>البريد الوارد</span>
+    </button>
+    <button class="nav-btn" data-nav="send">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M21 4L3 11l7 2 2 7z"/><path d="M10 13l11-9"/></svg>
+      <span>إرسال رسالة</span>
+    </button>
+    <button class="nav-btn" data-nav="settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.9.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.9l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.9.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.9-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.9V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>
+      <span>الإعدادات</span>
+    </button>
+    <div class="spacer"></div>
+    <button class="nav-btn" id="logoutBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg>
+      <span>خروج</span>
+    </button>
+  </aside>
+
+  <main class="main">
+    <!-- accounts -->
+    <section class="view active" id="view-accounts">
+      <div class="page-head">
+        <div>
+          <h2>الحسابات</h2>
+          <p>كل حسابات Gmail اللي اتعملت من هنا</p>
+        </div>
+        <button class="btn primary" id="goCreate">+ إنشاء حساب جديد</button>
+      </div>
+      <div class="stats">
+        <div class="stat"><b id="statTotal">0</b><span>إجمالي الحسابات</span></div>
+        <div class="stat"><b id="statReady">0</b><span>جاهزة للاستخدام</span></div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>البريد</th><th>كلمة المرور</th><th>الحالة</th><th>إجراءات</th></tr></thead>
+          <tbody id="accountsBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- create -->
+    <section class="view" id="view-create">
+      <div class="page-head">
+        <div>
+          <h2>إنشاء حساب Gmail</h2>
+          <p>املأ البيانات أو سيبها فاضية وهو يختار تلقائياً</p>
+        </div>
+      </div>
+      <div class="card">
+        <h3>بيانات الحساب</h3>
+        <div class="grid-2">
+          <div class="field"><label>الاسم الأول</label><input type="text" id="f_first" placeholder="تلقائي" dir="ltr"></div>
+          <div class="field"><label>الاسم الأخير</label><input type="text" id="f_last" placeholder="تلقائي" dir="ltr"></div>
+          <div class="field"><label>اسم المستخدم (بدون @gmail.com)</label><input type="text" id="f_username" placeholder="تلقائي" dir="ltr"></div>
+          <div class="field"><label>كلمة المرور</label><input type="text" id="f_password" placeholder="تلقائي" dir="ltr"></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>طريقة التحقق من رقم الهاتف</h3>
+        <div class="grid-2">
+          <div class="field">
+            <label>المصدر</label>
+            <select id="f_phone_mode">
+              <option value="manual">رقم يدوي (أنا هكتبه وقت الطلب)</option>
+              <option value="5sim">5sim API (شراء رقم تلقائي)</option>
+            </select>
+          </div>
+          <div class="field" id="f_phone_wrap">
+            <label>رقم الهاتف (اختياري)</label>
+            <input type="text" id="f_phone" placeholder="مثال: 14155550123" dir="ltr">
+          </div>
+        </div>
+        <div class="field" id="f_smskey_wrap" hidden style="margin-top:14px">
+          <label>مفتاح 5sim</label>
+          <input type="password" id="f_smskey" placeholder="اكتب مفتاح 5sim" dir="ltr">
+        </div>
+        <div style="margin-top:18px">
+          <button class="btn primary" id="startJobBtn">ابدأ الإنشاء</button>
+        </div>
+      </div>
+      <div id="jobPanel"></div>
+    </section>
+
+    <!-- inbox -->
+    <section class="view" id="view-inbox">
+      <div class="page-head">
+        <div>
+          <h2>البريد الوارد</h2>
+          <p>اقرأ الرسائل الواردة لأي حساب</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <select id="inboxAccount" style="min-width:220px"></select>
+          <button class="btn" id="inboxRefresh">تحديث</button>
+        </div>
+      </div>
+      <div class="inbox-layout">
+        <div class="msg-list" id="inboxList">
+          <div class="empty">اختر حساباً ثم اضغط «تحديث»</div>
+        </div>
+        <div class="msg-body" id="msgBody">
+          <div class="empty">اختر رسالة لعرض محتواها</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- send -->
+    <section class="view" id="view-send">
+      <div class="page-head">
+        <div>
+          <h2>إرسال رسالة</h2>
+          <p>ابعت بريد من أي حساب من حساباتك</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="grid-2">
+          <div class="field"><label>من حساب</label><select id="sendAccount"></select></div>
+          <div class="field"><label>إلى</label><input type="text" id="sendTo" placeholder="someone@example.com" dir="ltr"></div>
+        </div>
+        <div class="field" style="margin-top:14px"><label>الموضوع</label><input type="text" id="sendSubject" placeholder="موضوع الرسالة"></div>
+        <div class="field" style="margin-top:14px"><label>النص</label><textarea id="sendBody" placeholder="اكتب الرسالة هنا…"></textarea></div>
+        <div style="margin-top:16px;display:flex;gap:10px;align-items:center">
+          <button class="btn primary" id="sendBtn">إرسال</button>
+          <span class="hint" id="sendStatus"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- settings -->
+    <section class="view" id="view-settings">
+      <div class="page-head">
+        <div>
+          <h2>الإعدادات</h2>
+          <p>مفتاح 5sim، البروكسي، ووضع التشغيل</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="grid-2">
+          <div class="field"><label>مفتاح 5sim</label><input type="password" id="s_smskey" dir="ltr" placeholder="اختياري"></div>
+          <div class="field"><label>دولة 5sim</label><input type="text" id="s_smscountry" dir="ltr" placeholder="usa"></div>
+          <div class="field"><label>مشغّل 5sim</label><input type="text" id="s_smsoperator" dir="ltr" placeholder="any"></div>
+          <div class="field"><label>بروكسي (اختياري)</label><input type="text" id="s_proxy" dir="ltr" placeholder="http://user:pass@host:port"></div>
+        </div>
+        <div class="field" style="margin-top:14px;flex-direction:row;align-items:center;gap:10px">
+          <input type="checkbox" id="s_headless" style="width:18px;height:18px;min-height:0">
+          <label for="s_headless" style="color:var(--text)">تشغيل المتصفح في الخلفية (بدون نافذة)</label>
+        </div>
+        <div style="margin-top:18px;display:flex;gap:10px;align-items:center">
+          <button class="btn primary" id="saveSettings">حفظ</button>
+          <span class="hint" id="settingsStatus"></span>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const api = async (path, opts = {}) => {
+  const res = await fetch(path, {
+    headers: { "Content-Type": "application/json" },
+    ...opts,
+    body: opts.body ? JSON.stringify(opts.body) : undefined,
+  });
+  let data = {};
+  try { data = await res.json(); } catch (e) { data = {}; }
+  if (res.status === 401 && path !== "/api/login") { showLogin(); throw new Error("unauthorized"); }
+  if (!res.ok) throw new Error(data.error || "حدث خطأ");
+  return data;
+};
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const toast = (msg) => {
+  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(window.__toastT);
+  window.__toastT = setTimeout(() => t.classList.remove("show"), 2600);
+};
+
+/* ---------- auth ---------- */
+function showLogin() { $("loginScreen").style.display = "grid"; $("app").hidden = true; }
+function showApp() { $("loginScreen").style.display = "none"; $("app").hidden = false; loadAccounts(); loadSettings(); }
+
+$("loginBtn").onclick = async () => {
+  try {
+    await api("/api/login", { method: "POST", body: { password: $("loginPass").value } });
+    showApp();
+  } catch (e) { toast(e.message); }
+};
+$("loginPass").addEventListener("keydown", (e) => { if (e.key === "Enter") $("loginBtn").click(); });
+$("logoutBtn").onclick = async () => { await api("/api/logout", { method: "POST" }); location.reload(); };
+
+/* ---------- navigation ---------- */
+document.querySelectorAll(".nav-btn[data-nav]").forEach((btn) => {
+  btn.onclick = () => {
+    document.querySelectorAll(".nav-btn[data-nav]").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
+    $("view-" + btn.dataset.nav).classList.add("active");
+    if (btn.dataset.nav === "inbox" || btn.dataset.nav === "send") loadAccountOptions();
+    if (btn.dataset.nav === "settings") loadSettings();
+  };
+});
+$("goCreate").onclick = () => document.querySelector('.nav-btn[data-nav="create"]').click();
+
+/* ---------- accounts ---------- */
+let ACCOUNTS = [];
+async function loadAccounts() {
+  const data = await api("/api/accounts");
+  ACCOUNTS = data.accounts || [];
+  $("statTotal").textContent = ACCOUNTS.length;
+  $("statReady").textContent = ACCOUNTS.filter((a) => a.status === "ready").length;
+  const tb = $("accountsBody");
+  if (!ACCOUNTS.length) {
+    tb.innerHTML = `<tr><td colspan="4"><div class="empty">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 6h16v12H4z"/><path d="M4 7l8 6 8-6"/></svg>
+      <div>لا توجد حسابات بعد — ابدأ بإنشاء حساب جديد</div></div></td></tr>`;
+  } else {
+    tb.innerHTML = ACCOUNTS.map((a) => `
+      <tr>
+        <td class="mail">${esc(a.email)}</td>
+        <td class="pw">${esc(a.password)}</td>
+        <td><span class="badge ${a.status === "ready" ? "ok" : "run"}">${a.status === "ready" ? "جاهز" : esc(a.status)}</span></td>
+        <td><div class="actions">
+          <button class="btn small" onclick="openInboxFor(${a.id})">البريد</button>
+          <button class="btn small" onclick="sendFor(${a.id})">إرسال</button>
+          <button class="btn small danger" onclick="removeAccount(${a.id}, '${esc(a.email)}')">حذف</button>
+        </div></td>
+      </tr>`).join("");
+  }
+  loadAccountOptions();
+}
+window.openInboxFor = (id) => {
+  document.querySelector('.nav-btn[data-nav="inbox"]').click();
+  $("inboxAccount").value = String(id);
+  refreshInbox();
+};
+window.sendFor = (id) => {
+  document.querySelector('.nav-btn[data-nav="send"]').click();
+  $("sendAccount").value = String(id);
+};
+window.removeAccount = async (id, email) => {
+  if (!confirm("حذف الحساب " + email + " من اللوحة؟")) return;
+  await api(`/api/accounts/${id}`, { method: "DELETE" });
+  toast("تم الحذف"); loadAccounts();
+};
+
+function loadAccountOptions() {
+  const opts = ACCOUNTS.map((a) => `<option value="${a.id}">${esc(a.email)}</option>`).join("");
+  ["inboxAccount", "sendAccount"].forEach((id) => {
+    const sel = $(id); const cur = sel.value;
+    sel.innerHTML = opts || `<option value="">لا توجد حسابات</option>`;
+    if (cur) sel.value = cur;
+  });
+}
+
+/* ---------- signup ---------- */
+let JOB_ID = null, JOB_TIMER = null;
+
+$("f_phone_mode").onchange = () => {
+  const is5 = $("f_phone_mode").value === "5sim";
+  $("f_smskey_wrap").hidden = !is5;
+  $("f_phone_wrap").hidden = is5;
+};
+
+$("startJobBtn").onclick = async () => {
+  try {
+    const body = {
+      first: $("f_first").value,
+      last: $("f_last").value,
+      username: $("f_username").value,
+      password: $("f_password").value,
+      phone_mode: $("f_phone_mode").value,
+      phone: $("f_phone").value,
+      sms_key: $("f_smskey").value,
+    };
+    const job = await api("/api/jobs", { method: "POST", body });
+    JOB_ID = job.id;
+    renderJob(job);
+    $("startJobBtn").disabled = true;
+    clearInterval(JOB_TIMER);
+    JOB_TIMER = setInterval(pollJob, 1200);
+  } catch (e) { toast(e.message); }
+};
+
+async function pollJob() {
+  if (!JOB_ID) return;
+  try {
+    const job = await api("/api/jobs/" + JOB_ID);
+    renderJob(job);
+    if (job.state === "done" || job.state === "error") {
+      clearInterval(JOB_TIMER); JOB_TIMER = null; $("startJobBtn").disabled = false;
+      if (job.state === "done") { loadAccounts(); }
+    }
+  } catch (e) { /* keep polling */ }
+}
+
+const STATE_LABEL = {
+  queued: ["في الانتظار", "run"], running: ["جارٍ التنفيذ", "run"],
+  waiting_phone: ["محتاج رقم هاتف", "run"], waiting_code: ["محتاج كود التحقق", "run"],
+  done: ["تم", "ok"], error: ["خطأ", "err"],
+};
+
+function renderJob(job) {
+  const [label, cls] = STATE_LABEL[job.state] || [job.state, ""];
+  let html = `<div class="job">
+    <div class="job-head">
+      <div><strong>${esc(job.cfg.email || "جارٍ توليد الاسم…")}</strong></div>
+      <span class="badge ${cls}">${esc(label)}</span>
+    </div>
+    <div class="job-steps">${(job.steps || []).map((s) => `<div class="job-step">${esc(s.text)}</div>`).join("")}</div>`;
+
+  if (job.state === "waiting_phone") {
+    html += `<div class="job-ask">
+      <div class="field"><label>اكتب رقم الهاتف</label><input type="text" id="askPhone" dir="ltr" placeholder="14155550123"></div>
+      <button class="btn primary" onclick="answerJob('phone')">إرسال الرقم</button>
+    </div>`;
+  }
+  if (job.state === "waiting_code") {
+    html += `<div class="job-ask">
+      <div class="field"><label>اكتب كود التحقق</label><input type="text" id="askCode" dir="ltr" placeholder="123456"></div>
+      <button class="btn primary" onclick="answerJob('code')">إرسال الكود</button>
+    </div>`;
+  }
+  if (job.state === "done") {
+    html += `<div class="job-result">
+      <div><b>البريد:</b> <span dir="ltr">${esc(job.result.email)}</span></div>
+      <div><b>كلمة المرور:</b> <span dir="ltr">${esc(job.result.password)}</span></div>
+    </div>`;
+  }
+  if (job.state === "error" && job.error) {
+    html += `<div class="job-err">${esc(job.error)}</div>`;
+  }
+  if (job.has_shot) {
+    html += `<img class="job-shot" src="/api/jobs/${job.id}/shot?t=${Date.now()}" alt="شاشة المتصفح">`;
+  }
+  html += `</div>`;
+  $("jobPanel").innerHTML = html;
+}
+
+window.answerJob = async (kind) => {
+  if (!JOB_ID) return;
+  const val = kind === "phone" ? $("askPhone").value.trim() : $("askCode").value.trim();
+  if (!val) return toast("اكتب القيمة أولاً");
+  await api(`/api/jobs/${JOB_ID}/input`, { method: "POST", body: { [kind]: val } });
+  toast("تم الإرسال");
+};
+
+/* ---------- inbox ---------- */
+$("inboxRefresh").onclick = refreshInbox;
+
+async function refreshInbox() {
+  const id = $("inboxAccount").value;
+  if (!id) return toast("لا توجد حسابات");
+  const list = $("inboxList");
+  list.innerHTML = `<div class="empty">جارٍ تحميل البريد…</div>`;
+  try {
+    const data = await api(`/api/accounts/${id}/inbox`, { method: "POST", body: { limit: 25 } });
+    const msgs = data.messages || [];
+    if (!msgs.length) {
+      list.innerHTML = `<div class="empty">لا توجد رسائل في البريد الوارد</div>`;
+      return;
+    }
+    list.innerHTML = msgs.map((m) => `
+      <button class="msg-item ${m.unread ? "unread" : ""}" onclick="openMessage(${id}, ${m.index})">
+        <div class="from"><span>${esc(m.sender)}</span>${m.unread ? `<span class="badge ok">جديد</span>` : ""}</div>
+        <div class="subj">${esc(m.subject)}</div>
+        <div class="snip">${esc(m.snippet)}</div>
+      </button>`).join("");
+  } catch (e) {
+    list.innerHTML = `<div class="empty">${esc(e.message)}</div>`;
+  }
+}
+
+window.openMessage = async (accId, index) => {
+  const view = $("msgBody");
+  view.innerHTML = `<div class="empty">جارٍ فتح الرسالة…</div>`;
+  try {
+    const m = await api(`/api/accounts/${accId}/message`, { method: "POST", body: { index } });
+    view.innerHTML = `
+      <h4>${esc(m.subject)}</h4>
+      <div class="meta">${esc(m.sender)}</div>
+      <pre>${esc(m.body || "(لا يوجد محتوى)")}</pre>`;
+  } catch (e) {
+    view.innerHTML = `<div class="empty">${esc(e.message)}</div>`;
+  }
+};
+
+/* ---------- send ---------- */
+$("sendBtn").onclick = async () => {
+  const id = $("sendAccount").value;
+  if (!id) return toast("اختر حساباً");
+  const to = $("sendTo").value.trim();
+  if (!to) return toast("اكتب بريد المستلم");
+  $("sendBtn").disabled = true; $("sendStatus").textContent = "جارٍ الإرسال…";
+  try {
+    await api(`/api/accounts/${id}/send`, {
+      method: "POST",
+      body: { to, subject: $("sendSubject").value, body: $("sendBody").value },
+    });
+    $("sendStatus").textContent = "تم إرسال الرسالة";
+    toast("تم الإرسال");
+    $("sendSubject").value = ""; $("sendBody").value = "";
+  } catch (e) {
+    $("sendStatus").textContent = e.message;
+    toast(e.message);
+  } finally {
+    $("sendBtn").disabled = false;
+  }
+};
+
+/* ---------- settings ---------- */
+async function loadSettings() {
+  try {
+    const s = await api("/api/settings");
+    $("s_smskey").value = s.sms_key || "";
+    $("s_smscountry").value = s.sms_country || "usa";
+    $("s_smsoperator").value = s.sms_operator || "any";
+    $("s_proxy").value = s.proxy || "";
+    $("s_headless").checked = String(s.headless) !== "0";
+    $("f_smskey").value = s.sms_key || "";
+  } catch (e) { /* ignore */ }
+}
+
+$("saveSettings").onclick = async () => {
+  try {
+    await api("/api/settings", {
+      method: "POST",
+      body: {
+        sms_key: $("s_smskey").value,
+        sms_country: $("s_smscountry").value,
+        sms_operator: $("s_smsoperator").value,
+        proxy: $("s_proxy").value,
+        headless: $("s_headless").checked,
+      },
+    });
+    $("settingsStatus").textContent = "تم الحفظ";
+    toast("تم حفظ الإعدادات");
+  } catch (e) { toast(e.message); }
+};
+
+/* ---------- boot ---------- */
+(async () => {
+  try {
+    const me = await api("/api/me");
+    if (me.auth) showApp(); else showLogin();
+  } catch (e) { showLogin(); }
+})();
+</script>
+</body>
+</html>
